@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON 格式化/校验/压缩 - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>JSON 格式化/校验/压缩</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="form-group">
+                <label>输入 JSON</label>
+                <textarea id="jsonInput" placeholder="请输入或粘贴JSON字符串..."></textarea>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <button class="btn" onclick="formatJSON()">格式化</button>
+                <button class="btn btn-secondary" onclick="compressJSON()">压缩</button>
+                <button class="btn btn-success" onclick="validateJSON()">校验</button>
+                <button class="btn btn-danger" onclick="clearAll()">清空</button>
+            </div>
+            
+            <div class="form-group">
+                <label>输出结果</label>
+                <div id="result" class="result-box" style="display: none;">
+                    <pre id="output"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function formatJSON() {
+            const input = document.getElementById('jsonInput').value;
+            const resultDiv = document.getElementById('result');
+            const outputPre = document.getElementById('output');
+            
+            try {
+                const parsed = JSON.parse(input);
+                const formatted = JSON.stringify(parsed, null, 2);
+                outputPre.textContent = formatted;
+                resultDiv.className = 'result-box success';
+                resultDiv.style.display = 'block';
+            } catch (e) {
+                outputPre.textContent = 'JSON 格式错误: ' + e.message;
+                resultDiv.className = 'result-box error';
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        function compressJSON() {
+            const input = document.getElementById('jsonInput').value;
+            const resultDiv = document.getElementById('result');
+            const outputPre = document.getElementById('output');
+            
+            try {
+                const parsed = JSON.parse(input);
+                const compressed = JSON.stringify(parsed);
+                outputPre.textContent = compressed;
+                resultDiv.className = 'result-box success';
+                resultDiv.style.display = 'block';
+            } catch (e) {
+                outputPre.textContent = 'JSON 格式错误: ' + e.message;
+                resultDiv.className = 'result-box error';
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        function validateJSON() {
+            const input = document.getElementById('jsonInput').value;
+            const resultDiv = document.getElementById('result');
+            const outputPre = document.getElementById('output');
+            
+            try {
+                JSON.parse(input);
+                outputPre.textContent = '✓ JSON 格式有效！';
+                resultDiv.className = 'result-box success';
+                resultDiv.style.display = 'block';
+            } catch (e) {
+                outputPre.textContent = '✗ JSON 格式无效: ' + e.message;
+                resultDiv.className = 'result-box error';
+                resultDiv.style.display = 'block';
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('jsonInput').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

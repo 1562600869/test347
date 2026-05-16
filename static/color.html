@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>颜色转换 - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .color-preview {
+            width: 100%;
+            height: 100px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+        }
+        .color-inputs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .color-inputs .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>颜色转换</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="form-group">
+                <label>选择颜色</label>
+                <input type="color" id="colorPicker" value="#667eea" oninput="updateFromPicker()">
+            </div>
+            
+            <div id="colorPreview" class="color-preview" style="background-color: #667eea;"></div>
+            
+            <div class="form-group">
+                <label>HEX</label>
+                <input type="text" id="hexInput" value="#667eea" oninput="updateFromHex()">
+            </div>
+            
+            <div class="color-inputs">
+                <div class="form-group">
+                    <label>R (红)</label>
+                    <input type="number" id="rInput" value="102" min="0" max="255" oninput="updateFromRGB()">
+                </div>
+                <div class="form-group">
+                    <label>G (绿)</label>
+                    <input type="number" id="gInput" value="126" min="0" max="255" oninput="updateFromRGB()">
+                </div>
+                <div class="form-group">
+                    <label>B (蓝)</label>
+                    <input type="number" id="bInput" value="234" min="0" max="255" oninput="updateFromRGB()">
+                </div>
+            </div>
+            
+            <div class="color-inputs">
+                <div class="form-group">
+                    <label>H (色相)</label>
+                    <input type="number" id="hInput" value="229" min="0" max="360" oninput="updateFromHSL()">
+                </div>
+                <div class="form-group">
+                    <label>S (饱和度 %)</label>
+                    <input type="number" id="sInput" value="75" min="0" max="100" oninput="updateFromHSL()">
+                </div>
+                <div class="form-group">
+                    <label>L (亮度 %)</label>
+                    <input type="number" id="lInput" value="66" min="0" max="100" oninput="updateFromHSL()">
+                </div>
+            </div>
+            
+            <div class="result-box">
+                <p><strong>RGB 字符串:</strong> <span id="rgbString">rgb(102, 126, 234)</span></p>
+                <p><strong>HSL 字符串:</strong> <span id="hslString">hsl(229, 75%, 66%)</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+        
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => {
+                const hex = Math.round(Math.max(0, Math.min(255, x))).toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            }).join('');
+        }
+        
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h /= 6;
+            }
+            
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+        
+        function hslToRgb(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+            
+            let r, g, b;
+            
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+            
+            return {
+                r: Math.round(r * 255),
+                g: Math.round(g * 255),
+                b: Math.round(b * 255)
+            };
+        }
+        
+        function updateColor(r, g, b) {
+            const hex = rgbToHex(r, g, b);
+            const hsl = rgbToHsl(r, g, b);
+            
+            document.getElementById('colorPreview').style.backgroundColor = hex;
+            document.getElementById('colorPicker').value = hex;
+            document.getElementById('hexInput').value = hex;
+            
+            document.getElementById('rInput').value = Math.round(r);
+            document.getElementById('gInput').value = Math.round(g);
+            document.getElementById('bInput').value = Math.round(b);
+            
+            document.getElementById('hInput').value = hsl.h;
+            document.getElementById('sInput').value = hsl.s;
+            document.getElementById('lInput').value = hsl.l;
+            
+            document.getElementById('rgbString').textContent = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+            document.getElementById('hslString').textContent = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+        }
+        
+        function updateFromPicker() {
+            const hex = document.getElementById('colorPicker').value;
+            const rgb = hexToRgb(hex);
+            if (rgb) updateColor(rgb.r, rgb.g, rgb.b);
+        }
+        
+        function updateFromHex() {
+            let hex = document.getElementById('hexInput').value;
+            if (!hex.startsWith('#')) hex = '#' + hex;
+            const rgb = hexToRgb(hex);
+            if (rgb) updateColor(rgb.r, rgb.g, rgb.b);
+        }
+        
+        function updateFromRGB() {
+            const r = parseInt(document.getElementById('rInput').value) || 0;
+            const g = parseInt(document.getElementById('gInput').value) || 0;
+            const b = parseInt(document.getElementById('bInput').value) || 0;
+            updateColor(r, g, b);
+        }
+        
+        function updateFromHSL() {
+            const h = parseInt(document.getElementById('hInput').value) || 0;
+            const s = parseInt(document.getElementById('sInput').value) || 0;
+            const l = parseInt(document.getElementById('lInput').value) || 0;
+            const rgb = hslToRgb(h, s, l);
+            updateColor(rgb.r, rgb.g, rgb.b);
+        }
+    </script>
+</body>
+</html>

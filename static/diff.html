@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本对比 Diff - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .diff-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .diff-column {
+            flex: 1;
+        }
+        .diff-result {
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+        .diff-line {
+            padding: 2px 8px;
+            margin: 1px 0;
+            border-radius: 3px;
+        }
+        .diff-added {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .diff-removed {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        .diff-unchanged {
+            background: #f8f9fa;
+        }
+        .diff-char-added {
+            background: #a6e9b5;
+            padding: 1px 2px;
+            border-radius: 2px;
+        }
+        .diff-char-removed {
+            background: #f5b6bc;
+            padding: 1px 2px;
+            border-radius: 2px;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>文本对比 Diff</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="diff-container">
+                <div class="diff-column">
+                    <div class="form-group">
+                        <label>原始文本</label>
+                        <textarea id="text1" placeholder="输入原始文本..." rows="8">Hello World
+This is a test
+How are you</textarea>
+                    </div>
+                </div>
+                <div class="diff-column">
+                    <div class="form-group">
+                        <label>新文本</label>
+                        <textarea id="text2" placeholder="输入新文本..." rows="8">Hello Everyone
+This is a example
+I'm fine thank you</textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn" onclick="computeDiff()">对比文本</button>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label>对比结果</label>
+                <div id="diffResult" class="result-box diff-result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function myersDiff(oldText, newText) {
+            const oldLines = oldText.split('\n');
+            const newLines = newText.split('\n');
+            
+            const N = oldLines.length;
+            const M = newLines.length;
+            const MAX = N + M;
+            const size = 2 * MAX + 1;
+            const V = new Array(size).fill(0);
+            const trace = [];
+            
+            for (let D = 0; D <= MAX; D++) {
+                trace.push([...V]);
+                
+                for (let k = -D; k <= D; k += 2) {
+                    let x;
+                    if (k === -D || (k !== D && V[k - 1 + MAX] < V[k + 1 + MAX])) {
+                        x = V[k + 1 + MAX];
+                    } else {
+                        x = V[k - 1 + MAX] + 1;
+                    }
+                    
+                    let y = x - k;
+                    
+                    while (x < N && y < M && oldLines[x] === newLines[y]) {
+                        x++;
+                        y++;
+                    }
+                    
+                    V[k + MAX] = x;
+                    
+                    if (x >= N && y >= M) {
+                        return backtrack(trace, oldLines, newLines, N, M, MAX);
+                    }
+                }
+            }
+            
+            return [];
+        }
+        
+        function backtrack(trace, oldLines, newLines, N, M, MAX) {
+            let x = N;
+            let y = M;
+            const diff = [];
+            
+            for (let D = trace.length - 1; D >= 0; D--) {
+                const V = trace[D];
+                const k = x - y;
+                
+                let prevK;
+                if (k === -D || (k !== D && V[k - 1 + MAX] < V[k + 1 + MAX])) {
+                    prevK = k + 1;
+                } else {
+                    prevK = k - 1;
+                }
+                
+                const prevX = V[prevK + MAX];
+                const prevY = prevX - prevK;
+                
+                while (x > prevX && y > prevY) {
+                    diff.unshift({ type: 'unchanged', value: oldLines[x - 1] });
+                    x--;
+                    y--;
+                }
+                
+                if (D > 0) {
+                    if (x > prevX) {
+                        diff.unshift({ type: 'removed', value: oldLines[x - 1] });
+                        x--;
+                    } else {
+                        diff.unshift({ type: 'added', value: newLines[y - 1] });
+                        y--;
+                    }
+                }
+            }
+            
+            return diff;
+        }
+        
+        function charLevelDiff(oldStr, newStr) {
+            const diff = [];
+            const matrix = [];
+            const oldChars = oldStr.split('');
+            const newChars = newStr.split('');
+            
+            for (let i = 0; i <= oldChars.length; i++) {
+                matrix[i] = [i];
+            }
+            for (let j = 0; j <= newChars.length; j++) {
+                matrix[0][j] = j;
+            }
+            
+            for (let i = 1; i <= oldChars.length; i++) {
+                for (let j = 1; j <= newChars.length; j++) {
+                    if (oldChars[i - 1] === newChars[j - 1]) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j - 1] + 1
+                        );
+                    }
+                }
+            }
+            
+            let i = oldChars.length;
+            let j = newChars.length;
+            
+            while (i > 0 || j > 0) {
+                if (i > 0 && j > 0 && oldChars[i - 1] === newChars[j - 1]) {
+                    diff.unshift({ type: 'unchanged', value: oldChars[i - 1] });
+                    i--;
+                    j--;
+                } else if (i > 0 && j > 0 && matrix[i][j] === matrix[i - 1][j - 1] + 1) {
+                    diff.unshift({ type: 'removed', value: oldChars[i - 1] });
+                    diff.unshift({ type: 'added', value: newChars[j - 1] });
+                    i--;
+                    j--;
+                } else if (i > 0 && matrix[i][j] === matrix[i - 1][j] + 1) {
+                    diff.unshift({ type: 'removed', value: oldChars[i - 1] });
+                    i--;
+                } else {
+                    diff.unshift({ type: 'added', value: newChars[j - 1] });
+                    j--;
+                }
+            }
+            
+            return diff;
+        }
+        
+        function renderDiff(diff) {
+            let html = '';
+            
+            for (let i = 0; i < diff.length; i++) {
+                const item = diff[i];
+                
+                if (item.type === 'unchanged') {
+                    html += `<div class="diff-line diff-unchanged">  ${escapeHtml(item.value)}</div>`;
+                } else if (item.type === 'removed') {
+                    if (i + 1 < diff.length && diff[i + 1].type === 'added') {
+                        const charDiff = charLevelDiff(item.value, diff[i + 1].value);
+                        let removedHtml = '';
+                        let addedHtml = '';
+                        
+                        for (const char of charDiff) {
+                            if (char.type === 'unchanged') {
+                                removedHtml += `<span>${escapeHtml(char.value)}</span>`;
+                                addedHtml += `<span>${escapeHtml(char.value)}</span>`;
+                            } else if (char.type === 'removed') {
+                                removedHtml += `<span class="diff-char-removed">${escapeHtml(char.value)}</span>`;
+                            } else {
+                                addedHtml += `<span class="diff-char-added">${escapeHtml(char.value)}</span>`;
+                            }
+                        }
+                        
+                        html += `<div class="diff-line diff-removed">- ${removedHtml}</div>`;
+                        html += `<div class="diff-line diff-added">+ ${addedHtml}</div>`;
+                        i++;
+                    } else {
+                        html += `<div class="diff-line diff-removed">- ${escapeHtml(item.value)}</div>`;
+                    }
+                } else if (item.type === 'added') {
+                    html += `<div class="diff-line diff-added">+ ${escapeHtml(item.value)}</div>`;
+                }
+            }
+            
+            return html;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function computeDiff() {
+            let text1 = document.getElementById('text1').value;
+            let text2 = document.getElementById('text2').value;
+            const diffResult = document.getElementById('diffResult');
+            let warningHtml = '';
+            
+            const lines1 = text1.split('\n');
+            const lines2 = text2.split('\n');
+            
+            if (lines1.length > 1000 || lines2.length > 1000) {
+                if (lines1.length > 1000) {
+                    text1 = lines1.slice(0, 1000).join('\n');
+                }
+                if (lines2.length > 1000) {
+                    text2 = lines2.slice(0, 1000).join('\n');
+                }
+                warningHtml = '<div style="background: #fff3cd; padding: 10px 15px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #ffc107; color: #856404;">⚠️ 文本已截断至前1000行</div>';
+            }
+            
+            const diff = myersDiff(text1, text2);
+            diffResult.innerHTML = warningHtml + renderDiff(diff);
+        }
+        
+        window.onload = function() {
+            computeDiff();
+        };
+    </script>
+</body>
+</html>

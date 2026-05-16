@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 编码解码 - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>Base64 编码解码</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>输入文本</label>
+                        <textarea id="inputText" placeholder="请输入文本..."></textarea>
+                    </div>
+                    <button class="btn" onclick="encodeBase64()">编码 →</button>
+                    <button class="btn btn-secondary" onclick="decodeBase64()">← 解码</button>
+                    <button class="btn btn-danger" onclick="clearAll()">清空</button>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>Base64 结果</label>
+                        <textarea id="outputText" placeholder="结果将显示在这里..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function encodeBase64() {
+            const input = document.getElementById('inputText').value;
+            try {
+                const encoded = btoa(unescape(encodeURIComponent(input)));
+                document.getElementById('outputText').value = encoded;
+            } catch (e) {
+                alert('编码失败: ' + e.message);
+            }
+        }
+        
+        function decodeBase64() {
+            const input = document.getElementById('outputText').value;
+            try {
+                const decoded = decodeURIComponent(escape(atob(input)));
+                document.getElementById('inputText').value = decoded;
+            } catch (e) {
+                alert('解码失败: 无效的Base64字符串');
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('outputText').value = '';
+        }
+    </script>
+</body>
+</html>

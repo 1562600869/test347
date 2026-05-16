@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字进制转换 - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>数字进制转换</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="form-group">
+                <label>十进制 (Decimal)</label>
+                <input type="text" id="decimal" placeholder="输入十进制数字" oninput="convertFromDecimal()">
+            </div>
+            
+            <div class="form-group">
+                <label>二进制 (Binary)</label>
+                <input type="text" id="binary" placeholder="输入二进制数字" oninput="convertFromBinary()">
+            </div>
+            
+            <div class="form-group">
+                <label>八进制 (Octal)</label>
+                <input type="text" id="octal" placeholder="输入八进制数字" oninput="convertFromOctal()">
+            </div>
+            
+            <div class="form-group">
+                <label>十六进制 (Hexadecimal)</label>
+                <input type="text" id="hexadecimal" placeholder="输入十六进制数字" oninput="convertFromHex()">
+            </div>
+            
+            <button class="btn" onclick="clearAll()">清空所有</button>
+        </div>
+    </div>
+    
+    <script>
+        let isUpdating = false;
+        
+        function convertFromDecimal() {
+            if (isUpdating) return;
+            isUpdating = true;
+            
+            const value = document.getElementById('decimal').value;
+            
+            if (value === '') {
+                clearAll();
+                isUpdating = false;
+                return;
+            }
+            
+            const decimal = parseInt(value, 10);
+            
+            if (!isNaN(decimal)) {
+                document.getElementById('binary').value = decimal.toString(2);
+                document.getElementById('octal').value = decimal.toString(8);
+                document.getElementById('hexadecimal').value = decimal.toString(16).toUpperCase();
+            }
+            
+            isUpdating = false;
+        }
+        
+        function convertFromBinary() {
+            if (isUpdating) return;
+            isUpdating = true;
+            
+            const value = document.getElementById('binary').value;
+            
+            if (value === '') {
+                clearAll();
+                isUpdating = false;
+                return;
+            }
+            
+            const decimal = parseInt(value, 2);
+            
+            if (!isNaN(decimal)) {
+                document.getElementById('decimal').value = decimal;
+                document.getElementById('octal').value = decimal.toString(8);
+                document.getElementById('hexadecimal').value = decimal.toString(16).toUpperCase();
+            }
+            
+            isUpdating = false;
+        }
+        
+        function convertFromOctal() {
+            if (isUpdating) return;
+            isUpdating = true;
+            
+            const value = document.getElementById('octal').value;
+            
+            if (value === '') {
+                clearAll();
+                isUpdating = false;
+                return;
+            }
+            
+            const decimal = parseInt(value, 8);
+            
+            if (!isNaN(decimal)) {
+                document.getElementById('decimal').value = decimal;
+                document.getElementById('binary').value = decimal.toString(2);
+                document.getElementById('hexadecimal').value = decimal.toString(16).toUpperCase();
+            }
+            
+            isUpdating = false;
+        }
+        
+        function convertFromHex() {
+            if (isUpdating) return;
+            isUpdating = true;
+            
+            const value = document.getElementById('hexadecimal').value;
+            
+            if (value === '') {
+                clearAll();
+                isUpdating = false;
+                return;
+            }
+            
+            const decimal = parseInt(value, 16);
+            
+            if (!isNaN(decimal)) {
+                document.getElementById('decimal').value = decimal;
+                document.getElementById('binary').value = decimal.toString(2);
+                document.getElementById('octal').value = decimal.toString(8);
+            }
+            
+            isUpdating = false;
+        }
+        
+        function clearAll() {
+            document.getElementById('decimal').value = '';
+            document.getElementById('binary').value = '';
+            document.getElementById('octal').value = '';
+            document.getElementById('hexadecimal').value = '';
+        }
+    </script>
+</body>
+</html>

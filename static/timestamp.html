@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间戳转换 - 开发者工具箱</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        <header>
+            <h1>时间戳转换</h1>
+        </header>
+        
+        <div class="tool-container">
+            <div class="form-group">
+                <label>Unix 时间戳 (秒)</label>
+                <input type="text" id="timestamp" placeholder="例如: 1700000000">
+                <button class="btn" onclick="timestampToDate()">转换 →</button>
+                <button class="btn btn-secondary" onclick="getCurrentTimestamp()">获取当前时间戳</button>
+            </div>
+            
+            <div class="form-group">
+                <label>时区选择</label>
+                <select id="timezone" onchange="updateDisplay()">
+                    <option value="local">本地时间</option>
+                    <option value="UTC">UTC</option>
+                    <option value="Asia/Shanghai">中国 (Asia/Shanghai)</option>
+                    <option value="America/New_York">美国东部 (America/New_York)</option>
+                    <option value="America/Los_Angeles">美国西部 (America/Los_Angeles)</option>
+                    <option value="Europe/London">伦敦 (Europe/London)</option>
+                    <option value="Europe/Paris">巴黎 (Europe/Paris)</option>
+                    <option value="Asia/Tokyo">东京 (Asia/Tokyo)</option>
+                </select>
+            </div>
+            
+            <div id="result" class="result-box" style="display: none;"></div>
+            
+            <hr style="margin: 30px 0;">
+            
+            <div class="form-group">
+                <label>日期时间转时间戳</label>
+                <input type="datetime-local" id="datetimeInput">
+                <button class="btn" onclick="dateToTimestamp()">转换为时间戳</button>
+            </div>
+            
+            <div id="timestampResult" class="result-box" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentDate = null;
+        
+        function timestampToDate() {
+            const ts = document.getElementById('timestamp').value;
+            if (!ts) {
+                alert('请输入时间戳');
+                return;
+            }
+            
+            const timestamp = parseInt(ts);
+            if (isNaN(timestamp)) {
+                alert('无效的时间戳');
+                return;
+            }
+            
+            currentDate = new Date(timestamp * 1000);
+            updateDisplay();
+        }
+        
+        function getCurrentTimestamp() {
+            const now = Math.floor(Date.now() / 1000);
+            document.getElementById('timestamp').value = now;
+            currentDate = new Date();
+            updateDisplay();
+        }
+        
+        function updateDisplay() {
+            if (!currentDate) return;
+            
+            const timezone = document.getElementById('timezone').value;
+            const resultDiv = document.getElementById('result');
+            
+            let dateStr;
+            if (timezone === 'local') {
+                dateStr = currentDate.toLocaleString('zh-CN', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+            } else {
+                dateStr = currentDate.toLocaleString('zh-CN', {
+                    timeZone: timezone,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+            }
+            
+            resultDiv.innerHTML = `
+                <p><strong>日期时间:</strong> ${dateStr}</p>
+                <p><strong>ISO 格式:</strong> ${currentDate.toISOString()}</p>
+                <p><strong>星期:</strong> ${currentDate.toLocaleDateString('zh-CN', { weekday: 'long' })}</p>
+            `;
+            resultDiv.style.display = 'block';
+        }
+        
+        function dateToTimestamp() {
+            const datetimeInput = document.getElementById('datetimeInput').value;
+            if (!datetimeInput) {
+                alert('请选择日期时间');
+                return;
+            }
+            
+            const date = new Date(datetimeInput);
+            const timestamp = Math.floor(date.getTime() / 1000);
+            
+            const resultDiv = document.getElementById('timestampResult');
+            resultDiv.innerHTML = `<p><strong>时间戳 (秒):</strong> ${timestamp}</p>`;
+            resultDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
